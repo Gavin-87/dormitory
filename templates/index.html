@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}系统概览 - 宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="bi bi-speedometer2 me-2"></i>系统概览</h4>
+    <span class="text-muted">宿舍管理数据总览</span>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ building_count }}</div>
+                    <div class="stat-label">楼栋总数</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-buildings"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ room_count }}</div>
+                    <div class="stat-label">房间总数</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-door-open"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ student_count }}</div>
+                    <div class="stat-label">学生总数</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-people"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ occupancy_rate }}%</div>
+                    <div class="stat-label">入住率</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-pie-chart"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 第二行统计 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value text-success">{{ available_beds }}</div>
+                    <div class="stat-label">空余床位</div>
+                </div>
+                <div class="stat-icon text-success"><i class="bi bi-bed"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value" style="color: var(--danger)">{{ full_room_count }}</div>
+                    <div class="stat-label">满员房间</div>
+                </div>
+                <div class="stat-icon" style="color: var(--danger)"><i class="bi bi-exclamation-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ active_accom }}</div>
+                    <div class="stat-label">在住人数</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-person-check"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ accom_total }}</div>
+                    <div class="stat-label">入住记录总数</div>
+                </div>
+                <div class="stat-icon text-primary"><i class="bi bi-card-list"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近入住记录 -->
+<div class="data-table">
+    <div class="p-3 border-bottom">
+        <h6 class="mb-0" style="color: var(--primary)"><i class="bi bi-clock-history me-2"></i>最近入住记录</h6>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>楼栋</th>
+                <th>房间号</th>
+                <th>入住时间</th>
+                <th>状态</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in recent %}
+            <tr>
+                <td>{{ r['student_no'] }}</td>
+                <td>{{ r['student_name'] }}</td>
+                <td>{{ r['building_name'] }}</td>
+                <td>{{ r['room_number'] }}</td>
+                <td>{{ r['check_in_date'] }}</td>
+                <td>
+                    {% if r['status'] == 'active' %}
+                    <span class="badge badge-active">在住</span>
+                    {% else %}
+                    <span class="badge badge-checked_out">已退宿</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

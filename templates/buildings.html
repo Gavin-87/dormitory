@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}楼栋管理 - 宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="bi bi-buildings me-2"></i>楼栋管理</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg me-1"></i>新增楼栋
+    </button>
+</div>
+
+<!-- 楼栋列表 -->
+<div class="data-table">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>楼栋名称</th>
+                <th>楼层数</th>
+                <th>性别类型</th>
+                <th>房间数</th>
+                <th>入住率</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in buildings %}
+            <tr>
+                <td>{{ b['id'] }}</td>
+                <td>{{ b['name'] }}</td>
+                <td>{{ b['floors'] }} 层</td>
+                <td>
+                    {% if b['gender_type'] == 'male' %}
+                    <span class="badge badge-male">男生楼</span>
+                    {% elif b['gender_type'] == 'female' %}
+                    <span class="badge badge-female">女生楼</span>
+                    {% else %}
+                    <span class="badge badge-mixed">混合楼</span>
+                    {% endif %}
+                </td>
+                <td>{{ b['room_count'] }}</td>
+                <td>
+                    {% if b['total_beds'] > 0 %}
+                    {{ (b['occupied_beds'] / b['total_beds'] * 100)|round(1) }}%
+                    {% else %}
+                    0%
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#editModal{{ b['id'] }}">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </button>
+                    <form method="post" action="/buildings/delete/{{ b['id'] }}" style="display:inline"
+                          onsubmit="return confirm('确定删除？')">
+                        <button class="btn btn-sm btn-danger-outline"><i class="bi bi-trash"></i> 删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增楼栋模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增楼栋</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/buildings/add">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">楼栋名称</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">楼层数</label>
+                        <input type="number" class="form-control" name="floors" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">性别类型</label>
+                        <select class="form-select" name="gender_type" required>
+                            <option value="male">男生楼</option>
+                            <option value="female">女生楼</option>
+                            <option value="mixed">混合楼</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑楼栋模态框 -->
+{% for b in buildings %}
+<div class="modal fade" id="editModal{{ b['id'] }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑楼栋</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/buildings/edit/{{ b['id'] }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">楼栋名称</label>
+                        <input type="text" class="form-control" name="name" value="{{ b['name'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">楼层数</label>
+                        <input type="number" class="form-control" name="floors" value="{{ b['floors'] }}" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">性别类型</label>
+                        <select class="form-select" name="gender_type" required>
+                            <option value="male" {% if b['gender_type']=='male' %}selected{% endif %}>男生楼</option>
+                            <option value="female" {% if b['gender_type']=='female' %}selected{% endif %}>女生楼</option>
+                            <option value="mixed" {% if b['gender_type']=='mixed' %}selected{% endif %}>混合楼</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

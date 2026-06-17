@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}宿舍管理系统{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2a4f7a;
+            --accent: #2d8a6e;
+            --accent-light: #3aa882;
+            --danger: #c45c4a;
+            --bg: #fafaf7;
+            --card: #ffffff;
+            --warm-sand: #f5f0e8;
+        }
+        body {
+            background-color: var(--bg);
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+        /* 侧边栏 */
+        .sidebar {
+            width: 220px;
+            min-height: 100vh;
+            background: var(--primary);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            padding-top: 0;
+        }
+        .sidebar-brand {
+            padding: 20px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-brand i { margin-right: 8px; }
+        .sidebar-nav { padding: 10px 0; }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            color: #fff;
+            background: var(--primary-light);
+        }
+        .sidebar-nav a i { margin-right: 10px; font-size: 16px; }
+        /* 主内容区 */
+        .main-content {
+            margin-left: 220px;
+            padding: 24px 30px;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-header h4 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        /* 统计卡片 */
+        .stat-card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: none;
+        }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .stat-card .stat-icon {
+            font-size: 28px;
+            opacity: 0.3;
+        }
+        /* 数据表格 */
+        .data-table {
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .data-table table { margin-bottom: 0; }
+        .data-table thead th {
+            background: var(--warm-sand);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 13px;
+            border: none;
+            padding: 12px 16px;
+        }
+        .data-table tbody td {
+            padding: 10px 16px;
+            font-size: 14px;
+            vertical-align: middle;
+            border-color: #f0f0f0;
+        }
+        .data-table tbody tr:hover { background: #f8f9fa; }
+        /* 状态徽章 */
+        .badge-available { background: var(--accent); color: #fff; }
+        .badge-full { background: var(--danger); color: #fff; }
+        .badge-maintenance { background: #888; color: #fff; }
+        .badge-active { background: var(--accent); color: #fff; }
+        .badge-checked_out { background: #888; color: #fff; }
+        .badge-male { background: #4a90d9; color: #fff; }
+        .badge-female { background: #d94a8c; color: #fff; }
+        .badge-mixed { background: #9b59b6; color: #fff; }
+        /* 按钮 */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+        .btn-accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-accent:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-light);
+            color: #fff;
+        }
+        .btn-danger-outline {
+            background: transparent;
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        .btn-danger-outline:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+        /* 筛选栏 */
+        .filter-bar {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        /* 闪现消息 */
+        .alert { border-radius: 8px; font-size: 14px; }
+        /* 模态框 */
+        .modal-header { background: var(--primary); color: #fff; }
+        .modal-header .btn-close { filter: brightness(0) invert(1); }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏导航 -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-building"></i>宿舍管理系统
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i>系统概览
+            </a>
+            <a href="/buildings" class="{% if '/buildings' in request.path %}active{% endif %}">
+                <i class="bi bi-buildings"></i>楼栋管理
+            </a>
+            <a href="/rooms" class="{% if '/rooms' in request.path %}active{% endif %}">
+                <i class="bi bi-door-open"></i>房间管理
+            </a>
+            <a href="/students" class="{% if '/students' in request.path %}active{% endif %}">
+                <i class="bi bi-people"></i>学生管理
+            </a>
+            <a href="/accommodations" class="{% if '/accommodations' in request.path %}active{% endif %}">
+                <i class="bi bi-house-check"></i>入住管理
+            </a>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 闪现消息 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

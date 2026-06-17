@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}房间管理 - 宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="bi bi-door-open me-2"></i>房间管理</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg me-1"></i>新增房间
+    </button>
+</div>
+
+<!-- 筛选栏 -->
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">楼栋</label>
+            <select class="form-select" name="building_id">
+                <option value="">全部楼栋</option>
+                {% for b in all_buildings %}
+                <option value="{{ b['id'] }}" {% if selected_building|string == b['id']|string %}selected{% endif %}>
+                    {{ b['name'] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="available" {% if selected_status=='available' %}selected{% endif %}>有空位</option>
+                <option value="full" {% if selected_status=='full' %}selected{% endif %}>满员</option>
+                <option value="maintenance" {% if selected_status=='maintenance' %}selected{% endif %}>维护中</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>筛选</button>
+            <a href="/rooms" class="btn btn-outline-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+<!-- 房间列表 -->
+<div class="data-table">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>楼栋</th>
+                <th>房间号</th>
+                <th>楼层</th>
+                <th>容量</th>
+                <th>已住</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rooms %}
+            <tr>
+                <td>{{ r['id'] }}</td>
+                <td>{{ r['building_name'] }}</td>
+                <td>{{ r['room_number'] }}</td>
+                <td>{{ r['floor'] }} 层</td>
+                <td>{{ r['capacity'] }}</td>
+                <td>{{ r['current_occupancy'] }}</td>
+                <td>
+                    {% if r['status'] == 'available' %}
+                    <span class="badge badge-available">有空位</span>
+                    {% elif r['status'] == 'full' %}
+                    <span class="badge badge-full">满员</span>
+                    {% else %}
+                    <span class="badge badge-maintenance">维护中</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#editModal{{ r['id'] }}">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </button>
+                    <form method="post" action="/rooms/delete/{{ r['id'] }}" style="display:inline"
+                          onsubmit="return confirm('确定删除？')">
+                        <button class="btn btn-sm btn-danger-outline"><i class="bi bi-trash"></i> 删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增房间模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增房间</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/rooms/add">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">所属楼栋</label>
+                        <select class="form-select" name="building_id" required>
+                            {% for b in all_buildings %}
+                            <option value="{{ b['id'] }}">{{ b['name'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">房间号</label>
+                        <input type="text" class="form-control" name="room_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">楼层</label>
+                        <input type="number" class="form-control" name="floor" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">床位容量</label>
+                        <input type="number" class="form-control" name="capacity" value="4" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑房间模态框 -->
+{% for r in rooms %}
+<div class="modal fade" id="editModal{{ r['id'] }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑房间</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/rooms/edit/{{ r['id'] }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">所属楼栋</label>
+                        <select class="form-select" name="building_id" required>
+                            {% for b in all_buildings %}
+                            <option value="{{ b['id'] }}" {% if r['building_id']==b['id'] %}selected{% endif %}>
+                                {{ b['name'] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">房间号</label>
+                        <input type="text" class="form-control" name="room_number" value="{{ r['room_number'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">楼层</label>
+                        <input type="number" class="form-control" name="floor" value="{{ r['floor'] }}" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">床位容量</label>
+                        <input type="number" class="form-control" name="capacity" value="{{ r['capacity'] }}" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" name="status">
+                            <option value="available" {% if r['status']=='available' %}selected{% endif %}>有空位</option>
+                            <option value="full" {% if r['status']=='full' %}selected{% endif %}>满员</option>
+                            <option value="maintenance" {% if r['status']=='maintenance' %}selected{% endif %}>维护中</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

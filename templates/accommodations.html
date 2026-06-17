@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}入住管理 - 宿舍管理系统{% endblock %}
+
+{% block scripts %}
+<script>
+// 当选择房间时，动态加载该房间的床位占用情况
+function loadBeds(roomId) {
+    if (!roomId) {
+        document.getElementById('bedSelect').innerHTML = '<option value="">请先选择房间</option>';
+        return;
+    }
+    fetch('/api/room_beds/' + roomId)
+        .then(r => r.json())
+        .then(data => {
+            let html = '';
+            for (let bed of data.beds) {
+                if (bed.occupied) {
+                    html += '<option value="' + bed.bed_no + '" disabled>床位 ' + bed.bed_no + '（已占用）</option>';
+                } else {
+                    html += '<option value="' + bed.bed_no + '">床位 ' + bed.bed_no + '</option>';
+                }
+            }
+            document.getElementById('bedSelect').innerHTML = html;
+        });
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="bi bi-house-check me-2"></i>入住管理</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#checkInModal">
+        <i class="bi bi-plus-lg me-1"></i>办理入住
+    </button>
+</div>
+
+<!-- 筛选栏 -->
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部</option>
+                <option value="active" {% if selected_status=='active' %}selected{% endif %}>在住</option>
+                <option value="checked_out" {% if selected_status=='checked_out' %}selected{% endif %}>已退宿</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>筛选</button>
+            <a href="/accommodations" class="btn btn-outline-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+<!-- 入住记录列表 -->
+<div class="data-table">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>院系</th>
+                <th>楼栋</th>
+                <th>房间号</th>
+                <th>床位</th>
+                <th>入住时间</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td>{{ r['student_no'] }}</td>
+                <td>{{ r['student_name'] }}</td>
+                <td>
+                    {% if r['gender'] == 'male' %}
+                    <span class="badge badge-male">男</span>
+                    {% else %}
+                    <span class="badge badge-female">女</span>
+                    {% endif %}
+                </td>
+                <td>{{ r['department'] }}</td>
+                <td>{{ r['building_name'] }}</td>
+                <td>{{ r['room_number'] }}</td>
+                <td>{{ r['bed_no'] }} 号</td>
+                <td>{{ r['check_in_date'] }}</td>
+                <td>
+                    {% if r['status'] == 'active' %}
+                    <span class="badge badge-active">在住</span>
+                    {% else %}
+                    <span class="badge badge-checked_out">已退宿</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r['status'] == 'active' %}
+                    <form method="post" action="/accommodations/check_out/{{ r['id'] }}" style="display:inline"
+                          onsubmit="return confirm('确定办理退宿？')">
+                        <button class="btn btn-sm btn-danger-outline"><i class="bi bi-box-arrow-right"></i> 退宿</button>
+                    </form>
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 办理入住模态框 -->
+<div class="modal fade" id="checkInModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">办理入住</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/accommodations/check_in">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">学生</label>
+                        <select class="form-select" name="student_id" required>
+                            <option value="">请选择学生</option>
+                            {% for s in all_students %}
+                            <option value="{{ s['id'] }}">{{ s['student_no'] }} - {{ s['name'] }} ({{ '男' if s['gender']=='male' else '女' }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">房间</label>
+                        <select class="form-select" name="room_id" required onchange="loadBeds(this.value)">
+                            <option value="">请选择房间</option>
+                            {% for r in available_rooms %}
+                            <option value="{{ r['id'] }}">
+                                {{ r['building_name'] }} {{ r['room_number'] }} ({{ r['current_occupancy'] }}/{{ r['capacity'] }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">床位</label>
+                        <select class="form-select" name="bed_no" id="bedSelect" required>
+                            <option value="">请先选择房间</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <input type="text" class="form-control" name="remark" placeholder="选填">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-accent"><i class="bi bi-house-check me-1"></i>确认入住</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
